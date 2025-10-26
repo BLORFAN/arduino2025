@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tutoriel Arduino Interactif - Dr A. BLORFAN</title>
+    <style>
+        :root {
+            --primary: #00878F;
+            --secondary: #4CAF50;
+            --accent: #FF9800;
+            --light: #E8F5E8;
+            --dark: #333;
+            --warning: #FFF3E0;
+            --info: #E3F2FD;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: var(--dark);
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background: var(--primary);
+            color: white;
+            padding: 2rem 0;
+            text-align: center;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            position: relative;
+        }
+        
+        .author-badge {
+            position: absolute;
+            top: 10px;
+            right: 20px;
+            background: var(--accent);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+        
+        .copyright {
+            position: absolute;
+            bottom: 10px;
+            left: 20px;
+            font-size: 0.8rem;
+            opacity: 0.9;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        h2 {
+            color: var(--primary);
+            margin: 2rem 0 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--primary);
+        }
+        
+        h3 {
+            color: var(--secondary);
+            margin: 1.5rem 0 0.5rem;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+            position: relative;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .copyright-watermark {
+            position: absolute;
+            bottom: 5px;
+            right: 10px;
+            font-size: 0.7rem;
+            color: #ccc;
+            opacity: 0.7;
+        }
+        
+        .code-block {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 1rem;
+            border-radius: 5px;
+            overflow-x: auto;
+            margin: 1rem 0;
+            font-family: 'Courier New', monospace;
+            position: relative;
+        }
+        
+        .code-copyright {
+            position: absolute;
+            top: 5px;
+            right: 10px;
+            font-size: 0.7rem;
+            color: #888;
+        }
+        
+        .note {
+            background: var(--light);
+            padding: 1rem;
+            border-left: 4px solid var(--secondary);
+            margin: 1rem 0;
+            border-radius: 0 5px 5px 0;
+        }
+        
+        .warning {
+            background: var(--warning);
+            padding: 1rem;
+            border-left: 4px solid var(--accent);
+            margin: 1rem 0;
+            border-radius: 0 5px 5px 0;
+        }
+        
+        .info {
+            background: var(--info);
+            padding: 1rem;
+            border-left: 4px solid #2196F3;
+            margin: 1rem 0;
+            border-radius: 0 5px 5px 0;
+        }
+        
+        .image-container {
+            text-align: center;
+            margin: 1.5rem 0;
+            position: relative;
+        }
+        
+        .image-container img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+        }
+        
+        .image-caption {
+            margin-top: 0.5rem;
+            font-style: italic;
+            color: #666;
+        }
+        
+        .wiring-diagram {
+            background: #f9f9f9;
+            padding: 1rem;
+            border-radius: 5px;
+            font-family: monospace;
+            white-space: pre;
+            overflow-x: auto;
+            margin: 1rem 0;
+        }
+        
+        .signal-graph {
+            background: white;
+            padding: 1rem;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            text-align: center;
+            margin: 1rem 0;
+        }
+        
+        .tab-container {
+            margin: 2rem 0;
+        }
+        
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            border: 1px solid transparent;
+            border-bottom: none;
+            border-radius: 5px 5px 0 0;
+            margin-right: 5px;
+            background: #f1f1f1;
+        }
+        
+        .tab.active {
+            background: white;
+            border-color: #ddd;
+            border-bottom: 1px solid white;
+            margin-bottom: -1px;
+        }
+        
+        .tab-content {
+            display: none;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-top: none;
+            border-radius: 0 0 5px 5px;
+            background: white;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .simulation-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 2rem 0;
+        }
+        
+        .sim-card {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .sim-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .sim-card img {
+            max-width: 100%;
+            height: 150px;
+            object-fit: contain;
+            margin-bottom: 1rem;
+        }
+        
+        .btn {
+            display: inline-block;
+            background: var(--primary);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 5px;
+            text-decoration: none;
+            font-weight: bold;
+            margin: 0.5rem 0;
+            transition: background 0.3s ease;
+        }
+        
+        .btn:hover {
+            background: #006B73;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 3rem;
+            padding: 2rem 0;
+            border-top: 1px solid #ddd;
+            color: #666;
+            position: relative;
+        }
+        
+        .footer-copyright {
+            margin-top: 1rem;
+            font-size: 0.9rem;
+            color: #888;
+        }
+        
+        .interactive-demo {
+            background: #f9f9f9;
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin: 2rem 0;
+            text-align: center;
+        }
+        
+        .demo-controls {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin: 1rem 0;
+            flex-wrap: wrap;
+        }
+        
+        .demo-btn {
+            background: var(--secondary);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+        
+        .demo-btn:hover {
+            background: #3d8b40;
+        }
+        
+        @media (max-width: 768px) {
+            .tabs {
+                flex-direction: column;
+            }
+            
+            .tab {
+                margin-right: 0;
+                margin-bottom: 5px;
+                border-radius: 5px;
+            }
+            
+            .tab.active {
+                border-bottom: 1px solid #ddd;
+            }
+            
+            .author-badge {
+                position: relative;
+                top: 0;
+                right: 0;
+                margin-bottom: 1rem;
+            }
+            
+            .copyright {
+                position: relative;
+                bottom: 0;
+                left: 0;
+                margin-top: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="author-badge">Dr A. BLORFAN</div>
+            <div class="copyright">© 2024 - Tous droits réservés</div>
+            <h1>🚀 Tutoriel Arduino Interactif</h1>
+            <p>Découvrez l'électronique programmable de manière ludique et créative</p>
+        </header>
+        
+        <section class="card">
+            <div class="copyright-watermark">© Dr A. BLORFAN</div>
+            <h2>Introduction à Arduino</h2>
+            <p>Arduino est une plateforme de prototypage électronique open-source qui permet de créer des objets interactifs de manière simple et amusante. Que vous soyez débutant ou expert, Arduino vous offre un monde de possibilités créatives.</p>
+            
+            <div class="image-container">
+                <img src="./images/arduino_components.jpg" alt="Composants Arduino">
+                <p class="image-caption"><em>Matériel Arduino typique</em></p>
+            </div>
+        </section>
+        
+        <section class="card">
+            <div class="copyright-watermark">© Dr A. BLORFAN</div>
+            <h2>📦 Matériel Nécessaire</h2>
+            <ul>
+                <li>Carte Arduino Uno</li>
+                <li>Câble USB</li>
+                <li>LEDs (rouge, verte, jaune)</li>
+                <li>Résistances (220Ω)</li>
+                <li>Breadboard (plaque d'essai)</li>
+                <li>Fils de connexion</li>
+                <li>Potentiomètre</li>
+                <li>Capteur de température TMP36</li>
+            </ul>
+        </section>
+        
+        <section class="card">
+            <div class="copyright-watermark">© Dr A. BLORFAN</div>
+            <h2>🏗️ Présentation de la Carte Arduino Uno</h2>
+            
+            <div class="image-container">
+                <img src="./images/Arduino-UNO-illustration-1024x762.png" alt="Carte Arduino Uno">
+                <p class="image-caption"><em>Broches de la carte Arduino Uno</em></p>
+            </div>
+            
+            <h3>Broches Importantes :</h3>
+            <ul>
+                <li><strong>Broches Digitales (2-13)</strong> : Pour les entrées/sorties numériques</li>
+                <li><strong>Broches PWM (~3, ~5, ~6, ~9, ~10, ~11)</strong> : Pour le contrôle analogique</li>
+                <li><strong>Broches Analogiques (A0-A5)</strong> : Pour lire des capteurs analogiques</li>
+                <li><strong>Alimentation</strong> : 5V, 3.3V, GND, VIN</li>
+            </ul>
+        </section>
+        
+        <section class="card">
+            <div class="copyright-watermark">© Dr A. BLORFAN</div>
+            <h2>💻 L'Environnement de Développement Arduino (IDE)</h2>
+            
+            <div class="image-container">
+                <img src="./images/ide.png" alt="IDE Arduino">
+                <p class="image-caption"><em>Interface de l'IDE Arduino</em></p>
+            </div>
+            
+            <p>L'IDE Arduino comprend :</p>
+            <ul>
+                <li><strong>Éditeur de code</strong> : Pour écrire vos programmes (sketches)</li>
+                <li><strong>Console de messages</strong> : Pour voir les erreurs de compilation</li>
+                <li><strong>Moniteur série</strong> : Pour communiquer avec la carte</li>
+                <li><strong>Boutons de compilation et téléversement</strong></li>
+            </ul>
+            
+            <div class="note">
+                <strong>💡 Installation :</strong> Téléchargez l'IDE Arduino depuis <a href="https://www.arduino.cc/en/software" target="_blank">le site officiel</a> et suivez les instructions d'installation pour votre système d'exploitation.
+            </div>
+        </section>
+        
+        <div class="tab-container">
+            <div class="tabs">
+                <div class="tab active" onclick="openTab(event, 'projet1')">Projet 1: LED Clignotante</div>
+                <div class="tab" onclick="openTab(event, 'projet2')">Projet 2: Potentiomètre</div>
+                <div class="tab" onclick="openTab(event, 'projet3')">Projet 3: Station Météo</div>
+                <div class="tab" onclick="openTab(event, 'projet4')">Projet Avancé</div>
+            </div>
+            
+            <div id="projet1" class="tab-content active">
+                <div class="copyright-watermark">© Dr A. BLORFAN</div>
+                <h3>🎯 Premier Projet : La LED Clignotante</h3>
+                
+                <div class="code-block">
+                    <div class="code-copyright">Code © Dr A. BLORFAN</div>
+// Premier programme - LED clignotante
+void setup() {
+  pinMode(13, OUTPUT); // Déclare la broche 13 comme sortie
+}
+
+void loop() {
+  digitalWrite(13, HIGH); // Allume la LED
+  delay(1000);            // Attend 1 seconde
+  digitalWrite(13, LOW);  // Éteint la LED
+  delay(1000);            // Attend 1 seconde
+}
+                </div>
+                
+                <div class="image-container">
+                    <img src="./images/led_blink_wiring.jpg" alt="Câblage LED Clignotante">
+                    <p class="image-caption"><em>Câblage de la LED clignotante</em></p>
+                </div>
+                
+                <div class="wiring-diagram">
+      Arduino Uno
+     ┌─────────────┐
+    ┌┴─────────────┴┐
+    │               │
+    │    [ ]13   +5V│──┐
+    │           GND│  │
+    └───────────────┘  │
+           │           │
+           └──[R220]──┴──[LED]──┐
+                                 │
+                                 └─── GND
+                </div>
+                
+                <div class="signal-graph">
+                    <h4>📈 Courbe du Signal de Sortie</h4>
+                    <pre>
+Signal Broche 13
+   ^
+   |
+5V |┌───┐     ┌───┐     ┌───┐
+   ││   │     │   │     │   │
+0V └┘   └─────┘   └─────┘   └──> temps
+   | 1s | 1s | 1s | 1s |
+                    </pre>
+                </div>
+                
+                <div class="note">
+                    💡 <strong>Astuce :</strong> La fonction <code>delay()</code> pause le programme en millisecondes. 1000 ms = 1 seconde.
+                </div>
+                
+                <div class="interactive-demo">
+                    <h4>🔄 Simulation Interactive</h4>
+                    <p>Visualisez le comportement de la LED :</p>
+                    <div class="demo-controls">
+                        <button class="demo-btn" onclick="toggleLED()">Allumer/Éteindre la LED</button>
+                        <button class="demo-btn" onclick="changeSpeed('faster')">Accélérer</button>
+                        <button class="demo-btn" onclick="changeSpeed('slower')">Ralentir</button>
+                    </div>
+                    <div id="led-status" style="margin-top: 15px; font-size: 1.2rem;">LED: Éteinte</div>
+                    <div id="blink-speed" style="margin-top: 10px;">Vitesse: 1000ms</div>
+                </div>
+            </div>
+            
+            <div id="projet2" class="tab-content">
+                <div class="copyright-watermark">© Dr A. BLORFAN</div>
+                <h3>🔄 Projet 2 : Contrôle par Potentiomètre</h3>
+                
+                <div class="code-block">
+                    <div class="code-copyright">Code © Dr A. BLORFAN</div>
+int potPin = A0;    // Broche du potentiomètre
+int ledPin = 9;     // Broche LED (PWM)
+int potValue = 0;   // Valeur lue du potentiomètre
+int ledValue = 0;   // Valeur pour la LED
+
+void setup() {
+  pinMode(ledPin, OUTPUT);
+  Serial.begin(9600); // Initialise la communication série
+}
+
+void loop() {
+  potValue = analogRead(potPin);          // Lecture 0-1023
+  ledValue = map(potValue, 0, 1023, 0, 255); // Conversion 0-255
+  analogWrite(ledPin, ledValue);          // Contrôle LED
+  
+  Serial.print("Potentiomètre: ");
+  Serial.print(potValue);
+  Serial.print(" | LED: ");
+  Serial.println(ledValue);
+  delay(100);
+}
+                </div>
+                
+                <div class="image-container">
+                    <img src="./images/potentiometer_wiring.jpg" alt="Câblage Potentiomètre">
+                    <p class="image-caption"><em>Câblage du potentiomètre</em></p>
+                </div>
+                
+                <div class="wiring-diagram">
+      Arduino Uno
+     ┌─────────────┐
+    ┌┴─────────────┴┐
+    │           A0  │──┐
+    │    [ ]9       │  │
+    │           +5V │  │  ┌─────────┐
+    │           GND │  │  │ Potenti-│
+    └───────────────┘  │  │ omètre  │
+           │           └──┤    ─    │
+           └──[R220]──┴──[LED]   │
+                             │    │
+                             └────┘
+                </div>
+                
+                <div class="signal-graph">
+                    <h4>📊 Courbes des Signaux</h4>
+                    <pre>
+Signal Analogique (A0)
+   ^
+   |
+5V |       /\    /\    
+   │      /  \  /  \   
+   │     /    \/    \  
+0V └────/────────────\─> temps
+
+Signal PWM (Broche 9)
+   ^
+   |
+5V |┌┐ ┌┐ ┌┐ ┌┐ ┌┐ ┌┐ 
+   │││ ││ ││ ││ ││ ││ 
+0V └┘└─┘└─┘└─┘└─┘└─┘└> temps
+   Rapport cyclique variable
+                    </pre>
+                </div>
+                
+                <div class="info">
+                    🔍 <strong>Explication :</strong> Le PWM (Pulse Width Modulation) permet de simuler une tension variable en modifiant le rapport temps allumé/éteint.
+                </div>
+                
+                <div class="interactive-demo">
+                    <h4>🎛️ Simulation du Potentiomètre</h4>
+                    <p>Réglez la luminosité de la LED :</p>
+                    <input type="range" min="0" max="1023" value="0" class="slider" id="potentiometer" oninput="updatePotValue(this.value)">
+                    <p>Valeur du potentiomètre: <span id="pot-value">0</span></p>
+                    <p>Luminosité LED: <span id="led-brightness">0</span>/255</p>
+                    <div style="width: 100px; height: 100px; background-color: black; margin: 0 auto; border-radius: 50%;" id="led-display"></div>
+                </div>
+            </div>
+            
+            <div id="projet3" class="tab-content">
+                <div class="copyright-watermark">© Dr A. BLORFAN</div>
+                <h3>🌡️ Projet 3 : Station Météo Simple</h3>
+                
+                <div class="code-block">
+                    <div class="code-copyright">Code © Dr A. BLORFAN</div>
+const int tempPin = A1;
+const int ledRouge = 11;
+const int ledVerte = 10;
+
+void setup() {
+  pinMode(ledRouge, OUTPUT);
+  pinMode(ledVerte, OUTPUT);
+  Serial.begin(9600);
+}
+
+void loop() {
+  // Lecture du capteur
+  int lecture = analogRead(tempPin);
+  float tension = lecture * 5.0 / 1024.0;
+  float temperature = (tension - 0.5) * 100;
+  
+  // Affichage série
+  Serial.print("Température: ");
+  Serial.print(temperature);
+  Serial.println(" °C");
+  
+  // Contrôle LEDs
+  if (temperature > 25) {
+    digitalWrite(ledRouge, HIGH);
+    digitalWrite(ledVerte, LOW);
+  } else {
+    digitalWrite(ledRouge, LOW);
+    digitalWrite(ledVerte, HIGH);
+  }
+  
+  delay(2000);
+}
+                </div>
+                
+                <div class="image-container">
+                    <img src="./images/weather_station_wiring.jpg" alt="Câblage Station Météo">
+                    <p class="image-caption"><em>Câblage de la station météo</em></p>
+                </div>
+                
+                <div class="wiring-diagram">
+      Arduino Uno
+     ┌─────────────┐
+    ┌┴─────────────┴┐
+    │           A1  │──┐
+    │   [ ]11       │  │
+    │   [ ]10       │  │  TMP36
+    │           +5V │──┼──┤ VCC  │
+    │           GND │──┼──┤ GND  │
+    └───────────────┘  └──┤ OUT  │
+           │              └──────┘
+           ├──[R]──[LED-R]
+           └──[R]──[LED-V]
+                </div>
+                
+                <div class="signal-graph">
+                    <h4>📈 Courbe de Température</h4>
+                    <pre>
+Température (°C)
+   ^
+   |    __
+30 |   /  \_
+   |  /      \_
+25 |-/─────────\____
+   |                \_
+20 |                  \______
+   +-------------------------> temps
+   |  LED Verte  | LED Rouge
+                    </pre>
+                </div>
+                
+                <div class="interactive-demo">
+                    <h4>🌡️ Simulation de Température</h4>
+                    <p>Simulez les variations de température :</p>
+                    <input type="range" min="15" max="35" value="20" class="slider" id="temperature" oninput="updateTemperature(this.value)">
+                    <p>Température: <span id="temp-value">20</span> °C</p>
+                    <div style="display: flex; justify-content: center; gap: 20px; margin-top: 15px;">
+                        <div>
+                            <div style="width: 50px; height: 50px; background-color: black; border-radius: 50%; margin: 0 auto;" id="led-rouge"></div>
+                            <p>LED Rouge</p>
+                        </div>
+                        <div>
+                            <div style="width: 50px; height: 50px; background-color: black; border-radius: 50%; margin: 0 auto;" id="led-verte"></div>
+                            <p>LED Verte</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="projet4" class="tab-content">
+                <div class="copyright-watermark">© Dr A. BLORFAN</div>
+                <h3>🎮 Projet Avancé : Contrôleur Interactif</h3>
+                
+                <div class="code-block">
+                    <div class="code-copyright">Code © Dr A. BLORFAN</div>
+// Déclaration des broches
+const int potPin = A0;
+const int tempPin = A1;
+const int ledPWM = 9;
+const int ledRouge = 11;
+const int ledVerte = 10;
+
+// Variables
+int mode = 0; // 0=Manual, 1=Auto
+
+void setup() {
+  pinMode(ledPWM, OUTPUT);
+  pinMode(ledRouge, OUTPUT);
+  pinMode(ledVerte, OUTPUT);
+  Serial.begin(9600);
+  
+  Serial.println("=== Contrôleur Arduino ===");
+  Serial.println("Mode Manuel: Potentiomètre contrôle LED");
+  Serial.println("Mode Auto: Température contrôle LEDs");
+}
+
+void loop() {
+  // Lecture du mode via communication série
+  if (Serial.available() > 0) {
+    char commande = Serial.read();
+    if (commande == 'm') mode = 0;
+    if (commande == 'a') mode = 1;
+  }
+  
+  if (mode == 0) {
+    // Mode Manuel
+    modeManuel();
+  } else {
+    // Mode Auto
+    modeAuto();
+  }
+  
+  delay(100);
+}
+
+void modeManuel() {
+  int potValue = analogRead(potPin);
+  int ledValue = map(potValue, 0, 1023, 0, 255);
+  analogWrite(ledPWM, ledValue);
+  
+  Serial.print("Mode Manuel - PWM: ");
+  Serial.println(ledValue);
+}
+
+void modeAuto() {
+  int lecture = analogRead(tempPin);
+  float temperature = (lecture * 5.0 / 1024.0 - 0.5) * 100;
+  
+  Serial.print("Mode Auto - Temp: ");
+  Serial.print(temperature);
+  Serial.println(" °C");
+  
+  int pwmValue = map(constrain(temperature, 20, 30), 20, 30, 0, 255);
+  analogWrite(ledPWM, pwmValue);
+  
+  if (temperature > 25) {
+    digitalWrite(ledRouge, HIGH);
+    digitalWrite(ledVerte, LOW);
+  } else {
+    digitalWrite(ledRouge, LOW);
+    digitalWrite(ledVerte, HIGH);
+  }
+}
+                </div>
+                
+                <div class="image-container">
+                    <img src="./images/advanced_projects.jpg" alt="Projets Avancés">
+                    <p class="image-caption"><em>Exemple de projet avancé</em></p>
+                </div>
+                
+                <div class="info">
+                    <strong>🚀 Défi :</strong> Essayez d'ajouter un écran LCD pour afficher les valeurs de température et le mode actif !
+                </div>
+            </div>
+        </div>
+        
+        <section class="card">
+            <div class="copyright-watermark">© Dr A. BLORFAN</div>
+            <h2>💻 Logiciels de Simulation Arduino</h2>
+            <p>Avant de travailler avec du matériel réel, vous pouvez tester vos circuits et programmes avec des logiciels de simulation :</p>
+            
+            <div class="simulation-grid">
+                <div class="sim-card">
+                    <h3>Tinkercad</h3>
+                    <p>Simulation en ligne gratuite par Autodesk, parfaite pour les débutants.</p>
+                    <a href="https://www.tinkercad.com/" target="_blank" class="btn">Visiter Tinkercad</a>
+                </div>
+                
+                <div class="sim-card">
+                    <h3>Fritzing</h3>
+                    <p>Logiciel open-source pour créer des schémas de circuits propres.</p>
+                    <a href="https://fritzing.org/" target="_blank" class="btn">Télécharger Fritzing</a>
+                </div>
+                
+                <div class="sim-card">
+                    <h3>Wokwi</h3>
+                    <p>Simulateur Arduino en ligne avec de nombreux composants.</p>
+                    <a href="https://wokwi.com/" target="_blank" class="btn">Essayer Wokwi</a>
+                </div>
+                
+                <div class="sim-card">
+                    <h3>Proteus</h3>
+                    <p>Logiciel professionnel de simulation de circuits électroniques.</p>
+                    <a href="https://www.labcenter.com/" target="_blank" class="btn">Découvrir Proteus</a>
+                </div>
+            </div>
+        </section>
+        
+        <section class="card">
+            <div class="copyright-watermark">© Dr A. BLORFAN</div>
+            <h2>📋 Tableau Récapitulatif des Broches</h2>
+            <table style="width: 100%; border-collapse: collapse; margin: 1rem 0;">
+                <thead>
+                    <tr style="background-color: var(--primary); color: white;">
+                        <th style="padding: 10px; text-align: left;">Broche</th>
+                        <th style="padding: 10px; text-align: left;">Type</th>
+                        <th style="padding: 10px; text-align: left;">Fonction</th>
+                        <th style="padding: 10px; text-align: left;">Projet</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr style="border-bottom: 1px solid #ddd;">
+                        <td style="padding: 10px;">13</td>
+                        <td style="padding: 10px;">Digitale</td>
+                        <td style="padding: 10px;">Sortie</td>
+                        <td style="padding: 10px;">LED clignotante</td>
+                    </tr>
+                    <tr style="border-bottom: 1px solid #ddd;">
+                        <td style="padding: 10px;">9</td>
+                        <td style="padding: 10px;">PWM</td>
+                        <td style="padding: 10px;">Sortie</td>
+                        <td style="padding: 10px;">Contrôle luminosité LED</td>
+                    </tr>
+                    <tr style="border-bottom: 1px solid #ddd;">
+                        <td style="padding: 10px;">11, 10</td>
+                        <td style="padding: 10px;">Digitale</td>
+                        <td style="padding: 10px;">Sortie</td>
+                        <td style="padding: 10px;">LEDs indicateurs</td>
+                    </tr>
+                    <tr style="border-bottom: 1px solid #ddd;">
+                        <td style="padding: 10px;">A0</td>
+                        <td style="padding: 10px;">Analogique</td>
+                        <td style="padding: 10px;">Entrée</td>
+                        <td style="padding: 10px;">Potentiomètre</td>
+                    </tr>
+                    <tr style="border-bottom: 1px solid #ddd;">
+                        <td style="padding: 10px;">A1</td>
+                        <td style="padding: 10px;">Analogique</td>
+                        <td style="padding: 10px;">Entrée</td>
+                        <td style="padding: 10px;">Capteur température</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+        
+        <section class="card">
+            <div class="copyright-watermark">© Dr A. BLORFAN</div>
+            <h2>💡 Conseils pour Aller Plus Loin</h2>
+            <ul>
+                <li><strong>Ajouter un écran LCD</strong> pour afficher les valeurs</li>
+                <li><strong>Intégrer un module Bluetooth</strong> pour contrôle à distance</li>
+                <li><strong>Créer une interface web</strong> avec Processing</li>
+                <li><strong>Ajouter des boutons poussoirs</strong> pour le contrôle manuel</li>
+                <li><strong>Enregistrer les données</strong> sur une carte SD</li>
+            </ul>
+            
+            <div class="warning">
+                ✨ <strong>Félicitations !</strong> Vous maîtrisez maintenant les bases d'Arduino. Continuez à expérimenter et à créer des projets toujours plus innovants !
+            </div>
+        </section>
+        
+        <footer>
+            <p><strong>Dr A. BLORFAN</strong> - Expert en Électronique Pédagogique</p>
+            <p>Tutoriel créé avec ❤️ pour la communauté Arduino</p>
+            <p><strong>Prochain Tutoriel :</strong> Communication Arduino avec Python et création d'interfaces graphiques !</p>
+            <div class="footer-copyright">
+                © 2024 - Tous droits réservés. Ce contenu est protégé par le droit d'auteur.<br>
+                Aucune partie de ce tutoriel ne peut être reproduite sans l'autorisation écrite de l'auteur.
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // Gestion des onglets
+        function openTab(evt, tabName) {
+            var i, tabcontent, tablinks;
+            
+            // Masquer tous les contenus d'onglets
+            tabcontent = document.getElementsByClassName("tab-content");
+            for (i = 0; i < tabcontent.length; i++) {
+                tabcontent[i].classList.remove("active");
+            }
+            
+            // Désactiver tous les onglets
+            tablinks = document.getElementsByClassName("tab");
+            for (i = 0; i < tablinks.length; i++) {
+                tablinks[i].classList.remove("active");
+            }
+            
+            // Afficher l'onglet actuel et l'activer
+            document.getElementById(tabName).classList.add("active");
+            evt.currentTarget.classList.add("active");
+        }
+        
+        // Simulation LED clignotante
+        let ledState = false;
+        let blinkInterval;
+        let blinkSpeed = 1000;
+        
+        function toggleLED() {
+            const ledStatus = document.getElementById('led-status');
+            
+            if (ledState) {
+                // Éteindre la LED
+                ledState = false;
+                ledStatus.textContent = 'LED: Éteinte';
+                ledStatus.style.color = 'black';
+                clearInterval(blinkInterval);
+            } else {
+                // Allumer la LED avec clignotement
+                ledState = true;
+                ledStatus.textContent = 'LED: Allumée';
+                ledStatus.style.color = 'red';
+                
+                blinkInterval = setInterval(() => {
+                    ledStatus.textContent = ledStatus.textContent === 'LED: Allumée' ? 'LED: Éteinte' : 'LED: Allumée';
+                    ledStatus.style.color = ledStatus.style.color === 'red' ? 'black' : 'red';
+                }, blinkSpeed);
+            }
+        }
+        
+        function changeSpeed(direction) {
+            const speedDisplay = document.getElementById('blink-speed');
+            
+            if (direction === 'faster' && blinkSpeed > 200) {
+                blinkSpeed -= 200;
+            } else if (direction === 'slower' && blinkSpeed < 3000) {
+                blinkSpeed += 200;
+            }
+            
+            speedDisplay.textContent = `Vitesse: ${blinkSpeed}ms`;
+            
+            // Redémarrer l'intervalle avec la nouvelle vitesse si la LED est allumée
+            if (ledState) {
+                clearInterval(blinkInterval);
+                blinkInterval = setInterval(() => {
+                    const ledStatus = document.getElementById('led-status');
+                    ledStatus.textContent = ledStatus.textContent === 'LED: Allumée' ? 'LED: Éteinte' : 'LED: Allumée';
+                    ledStatus.style.color = ledStatus.style.color === 'red' ? 'black' : 'red';
+                }, blinkSpeed);
+            }
+        }
+        
+        // Simulation potentiomètre
+        function updatePotValue(value) {
+            document.getElementById('pot-value').textContent = value;
+            const brightness = Math.round(value / 1023 * 255);
+            document.getElementById('led-brightness').textContent = brightness;
+            
+            const ledDisplay = document.getElementById('led-display');
+            const intensity = Math.round(brightness / 255 * 100);
+            ledDisplay.style.backgroundColor = `rgb(${brightness}, ${brightness}, 0)`;
+        }
+        
+        // Simulation température
+        function updateTemperature(value) {
+            document.getElementById('temp-value').textContent = value;
+            const temp = parseInt(value);
+            const ledRouge = document.getElementById('led-rouge');
+            const ledVerte = document.getElementById('led-verte');
+            
+            if (temp > 25) {
+                ledRouge.style.backgroundColor = 'red';
+                ledVerte.style.backgroundColor = 'black';
+            } else {
+                ledRouge.style.backgroundColor = 'black';
+                ledVerte.style.backgroundColor = 'green';
+            }
+        }
+    </script>
+</body>
+</html>
